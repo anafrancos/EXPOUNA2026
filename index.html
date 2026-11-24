@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piano Tiles - Arduino</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main id="app">
+
+        <!-- Tela menu principal -->
+        <section id="menu" class="tela ativa">
+            <p class="evento">EXPOUNA - 2026</p>
+
+            <div class="logo">
+                <div class="tecla amarelo"></div>
+                <div class="tecla verde"></div>
+                <div class="tecla azul"></div>
+                <div class="tecla vermelho"></div>
+            </div>
+
+            <h1>PIANO TILES</h1>
+
+            <p class="subtitulo">COM ARDUINO</p>
+
+            <button id="jogar" class="botao-principal">
+                > JOGAR
+            </button>
+
+            <div class="opcoes">
+                <button id="instrucoes">Como jogar</button>
+                <button id="ranking">Ranking</button>
+            </div>
+
+            <div id="status-arduino">
+                <span class="indicador"></span>
+                <span id="status-texto">
+                    Arduino desconectado
+                </span>
+            </div>
+        </section>
+
+        <!-- Tela de seleção de músicas -->
+        <section id="musicas" class="tela">
+
+            <button id="voltar" class="botao-voltar">
+                < Voltar
+            </button>
+
+            <h2>Escolha uma música</h2>
+            <p class="descricao">Encontre seu ritmo</p>
+
+            <div class="lista-musicas">
+
+                <button class="musica" data-titulo-musica="ode">
+                    <span class="icone-musica">♫</span>
+
+                    <div class="info-musica">
+                        <h3>Ode à alegria</h3>
+                        <p>Beethoven</p>
+                    </div>
+
+                    <span class="dificuldade facil">Fácil</span>
+                    <span class="play">></span>
+                </button>
+
+                <button class="musica" data-titulo-musica="estrelinha">
+                    <span class="icone-musica">♫</span>
+
+                    <div class="info-musica">
+                        <h3>Brilha, brilha, estrelinha</h3>
+                        <p>Tradicional</p>
+                    </div>
+
+                    <span class="dificuldade facil">Fácil</span>
+                    <span class="play">></span>
+                </button>
+
+                <button class="musica" data-musica="elise">
+                    <span class="icone-musica">♫</span>
+
+                    <div class="info-musica">
+                        <h3>Fur Elise</h3>
+                        <p>Beethoven</p>
+                    </div>
+                    
+                    <span class="dificuldade facil">Fácil</span>
+                    <span class="play">></span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Tela do jogo -->
+        <section id="jogo" class="tela">
+            <button id="sair-jogo" class="botao-voltar">
+                < Sair
+            </button>
+
+            <div class="cabecalho-jogo">
+                <h2 id="titulo-jogo">Nome da música</h2>
+                <p id="artista-jogo">Nome do artista</p>
+            </div>
+
+            <div class="placar">
+                <div class="pontuacao">
+                    <p>PONTUAÇÃO</p>
+                    <span id="pontos">0</span>
+                </div>
+
+                <div class="combo">
+                    <p>COMBO</p>
+                    <span id="combo">0x</span>
+                </div>
+            </div>
+
+            <!-- Área principal do jogo -->
+            <div class="area-jogo">
+
+                <div class="coluna" data-coluna="1"></div>
+                <div class="coluna" data-coluna="2"></div>
+                <div class="coluna" data-coluna="3"></div>
+                <div class="coluna" data-coluna="4"></div>
+
+                <div id="zona-acerto"></div>
+                <div id="feedback"></div>
+                <div id="contagem"></div>
+
+            </div>
+
+            <!-- Indicadores dos botões -->
+            <div class="controles">
+
+                <div class="controle amarelo" id="controle1">1</div>
+                <div class="controle verde" id="controle1">2</div>
+                <div class="controle azul" id="controle1">3</div>
+                <div class="controle vermelho" id="controle1">4</div>
+
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
