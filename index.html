@@ -78,7 +78,7 @@
                     <span class="play">></span>
                 </button>
 
-                <button class="musica" data-musica="elise">
+                <button class="musica" data-titulo-musica="elise">
                     <span class="icone-musica">♫</span>
 
                     <div class="info-musica">
@@ -115,8 +115,12 @@
                 </div>
             </div>
 
+            <div class="barra-progresso">
+            <div id="progresso"></div>
+            </div>
+
             <!-- Área principal do jogo -->
-            <div class="area-jogo">
+            <div id="area-jogo">
 
                 <div class="coluna" data-coluna="1"></div>
                 <div class="coluna" data-coluna="2"></div>
@@ -133,11 +137,169 @@
             <div class="controles">
 
                 <div class="controle amarelo" id="controle1">1</div>
-                <div class="controle verde" id="controle1">2</div>
-                <div class="controle azul" id="controle1">3</div>
-                <div class="controle vermelho" id="controle1">4</div>
+                <div class="controle verde" id="controle2">2</div>
+                <div class="controle azul" id="controle3">3</div>
+                <div class="controle vermelho" id="controle4">4</div>
 
             </div>
+        </section>
+
+        <!-- Tela de dificuldade -->
+        <section id="dificuldades" class="tela">
+
+            <button id="voltar-dificuldade" class="botao-voltar">
+                &lt; Voltar
+            </button>
+
+            <h2>Escolha a dificuldade</h2>
+            <p id="musica-selecionada" class="descricao"></p>
+
+            <div class="lista-dificuldades">
+
+                <button class="nivel facil" data-nivel="facil">
+                    <h3>Fácil</h3>
+                    <p>Aprenda o ritmo</p>
+                </button>
+
+                <button class="nivel medio" data-nivel="medio">
+                    <h3>Médio</h3>
+                    <p>Teste seus reflexos</p>
+                </button>
+
+                <button class="nivel dificil" data-nivel="dificil">
+                    <h3>Difícil</h3>
+                    <p>Desafie suas habilidades</p>
+                </button>
+
+                <button class="nivel impossivel" data-nivel="impossivel">
+                    <h3>Impossível</h3>
+                    <p>Supere seus limites</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- Tela de seleção de remix -->
+        <section id="remixes" class="tela">
+
+            <button id="voltar-remix" class="botao-voltar">
+                &lt; Voltar
+            </button>
+
+            <h2>Transforme seu ritmo</h2>
+
+            <p id="resumo-remix" class="descricao"></p>
+
+            <div class="lista-remixes">
+
+                <button class="remix selecionado" data-estilo="original">
+                    <!--<span class="icone-remix">♫</span>-->
+                    <h3>Original</h3>
+                    <p>Sem remix</p>
+                </button>
+
+                <button class="remix" data-estilo="funk">
+                    <!--<span class="icone-remix">🎧</span>-->
+                    <h3>Funk</h3>
+                    <p>Batidas marcantes</p>
+                </button>
+
+                <button class="remix" data-estilo="jazz">
+                    <!--<span class="icone-remix">🎷</span>-->
+                    <h3>Jazz</h3>
+                    <p>Ritmo e improvisação</p>
+                </button>
+
+                <button class="remix" data-estilo="ballet">
+                    <!--<span class="icone-remix">🩰</span>-->
+                    <h3>Ballet</h3>
+                    <p>Clássico e delicado</p>
+                </button>
+
+                <button class="remix" data-estilo="sertanejo">
+                    <!--<span class="icone-remix">🎸</span>-->
+                    <h3>Sertanejo</h3>
+                    <p>Estilo acústico</p>
+                </button>
+
+                <button class="remix" data-estilo="eletronica">
+                    <!--<span class="icone-remix">🎹</span>-->
+                    <h3>Eletrônica</h3>
+                    <p>Batidas eletrônicas</p>
+                </button>
+
+                <button class="remix" data-estilo="rock">
+                    <!--<span class="icone-remix">⚡</span>-->
+                    <h3>Rock</h3>
+                    <p>Energia e intensidade</p>
+                </button>
+
+                <button class="remix" data-estilo="lofi">
+                    <!--<span class="icone-remix">💿</span>-->
+                    <h3>Lo-fi</h3>
+                    <p>Suave e relaxante</p>
+                </button>
+
+            </div>
+
+            <button id="confirmar-remix" class="botao-principal">
+                ▶ JOGAR
+            </button>
+
+        </section>
+
+        <!-- Tela de resultados -->
+        <section id="resultados" class="tela">
+
+            <span class="trofeu">🏆</span>
+
+            <h2>PARTIDA CONCLUÍDA!</h2>
+
+            <p id="resumo-resultado" class="descricao"></p>
+
+            <div class="pontuacao-final">
+
+                <p>PONTUAÇÃO FINAL</p>
+
+                <span id="resultado-pontos">0</span>
+
+            </div>
+
+            <div class="estatisticas">
+
+                <div class="estatistica">
+                    <p>Acertos</p>
+                    <span id="resultado-acertos">0</span>
+                </div>
+
+                <div class="estatistica">
+                    <p>Erros</p>
+                    <span id="resultado-erros">0</span>
+                </div>
+
+                <div class="estatistica">
+                    <p>Maior combo</p>
+                    <span id="resultado-combo">0x</span>
+                </div>
+
+                <div class="estatistica">
+                    <p>Precisão</p>
+                    <span id="resultado-precisao">0%</span>
+                </div>
+
+            </div>
+
+            <button id="jogar-novamente" class="botao-principal">
+                JOGAR NOVAMENTE
+            </button>
+
+            <button id="outra-musica" class="botao-secundario">
+                Escolher outra música
+            </button>
+
+            <button id="voltar-menu" class="botao-secundario">
+                Voltar ao menu
+            </button>
+
         </section>
     </main>
 

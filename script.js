@@ -34,19 +34,24 @@ botaoVoltar.addEventListener("click", function() {
 // .textContent - permite ler ou modificar o texto do elemento
 listaMusicas.forEach(function(botao) {
     botao.addEventListener("click", function() {
+        
         const titulo = botao.querySelector("h3").textContent;
         const artista = botao.querySelector("p").textContent;
 
         tituloJogo.textContent = titulo;
         artistaJogo.textContent = artista;
 
+        musicaSelecionada.textContent = titulo;
+
         musicas.classList.remove("ativa");
-        jogo.classList.add("ativa");
+        dificuldades.classList.add("ativa");
     });
 });
 
 // Sair do jogo
 botaoSair.addEventListener("click", function() {
+    pararJogo();
+
     jogo.classList.remove("ativa");
     musicas.classList.add("ativa");
 })
@@ -75,31 +80,85 @@ let animacao;
 let ultimoTempo = null;
 
 // Define quantos pixels as peças percorrem por segundo
-const velocidade = 200;
+// Configurações de cada dificuldade
+const configuracoes = {
+    facil: {
+        velocidadeInicial: 120,
+        velocidadeFinal: 220,
+        intervalo: 1000
+    },
+
+    medio: {
+        velocidadeInicial: 180,
+        velocidadeFinal: 320,
+        intervalo: 750
+    },
+
+    dificil: {
+        velocidadeInicial: 250,
+        velocidadeFinal: 450,
+        intervalo: 500
+    },
+
+    impossivel: {
+        velocidadeInicial: 350,
+        velocidadeFinal: 650,
+        intervalo: 300
+    }
+};
+
+// Variáveis de velocidade e duração
+let velocidade = 120;
+let tempoPartida = 0;
+let duracaoPartida = 60;
+
+// Multiplicador controlado futuramente pelo potenciômetro
+let multiplicadorVelocidade = 1;
 
 // Criar uma nova peça
 // Math.floor(Math.random() * 4) - sorteia uma coluna
 // Math.random() - gera numero aleatório entre 0 e 1
 // Math.floor() - arredonda para baixo
 // Resultados possíveis são: coluna 1, 2, 3 e 4 (índice 0, 1, 2, 3)
+// Criar uma nova peça
 function criarPeca() {
     const numeroColuna = Math.floor(Math.random() * 4);
 
-    // Cria o elemento html
+    // Possíveis tamanhos das peças
+    const tamanhos = [55, 100, 160];
+
+    // Sortear o tamanho
+    const altura = tamanhos[
+        Math.floor(Math.random() * tamanhos.length)
+    ];
+
+    // Criar o elemento HTML
     const peca = document.createElement("div");
 
-    // Adiciona as classes ()
     peca.classList.add("peca");
     peca.classList.add(cores[numeroColuna]);
 
-    // Inseri as pecas dentros da coluna sorteada
+    if (altura > 55) {
+    peca.classList.add("peca-longa");
+    }
+
+    // Definir o tamanho da peça
+    peca.style.height = altura + "px";
+
+    // Definir a posição inicial
+    peca.style.top = -altura + "px";
+
+    // Inserir a peça na coluna
     colunas[numeroColuna].appendChild(peca);
 
-    // Usando push guarda as informações da peca
+    // Armazenar as informações da peça
     pecas.push({
-        elemento: peca,
-        coluna: numeroColuna,
-        posicao: -55
+    elemento: peca,
+    coluna: numeroColuna,
+    posicao: -altura,
+    altura: altura,
+    longa: altura > 55,
+    segurando: false
     });
 }
 
@@ -116,4 +175,486 @@ function moverPecas(tempo) {
     const delta = (tempo - ultimoTempo)/1000;
 
     ultimoTempo = tempo;
+
+    // Atualizar o tempo da partida
+    tempoPartida += delta;
+
+    // Calcular o progresso entre 0 e 1
+    const progresso = Math.min(
+        tempoPartida / duracaoPartida,
+        1
+    );
+
+    // Buscar as configurações da dificuldade
+    const config = configuracoes[nivelSelecionado];
+
+    // Aumentar a velocidade progressivamente
+    velocidade = config.velocidadeInicial +
+        (config.velocidadeFinal - config.velocidadeInicial)
+        * progresso;
+
+    // Aplicar o ajuste do potenciômetro
+    velocidade *= multiplicadorVelocidade;
+
+    // Atualizar a barra de progresso
+    document.getElementById("progresso").style.width =
+        (progresso * 100) + "%";
+        
+    pecas.forEach(function(peca) {
+        peca.posicao += velocidade * delta;
+        peca.elemento.style.top = peca.posicao + "px";
+    }); 
+
+    pecas = pecas.filter(function(peca) {
+
+    // Nota longa segurada até o final
+    if (peca.segurando &&
+        peca.posicao >= zonaAcerto.offsetTop) {
+
+        pontos += 100 + peca.altura;
+        combo++;
+        acertos++;
+        maiorCombo = Math.max(maiorCombo, combo);
+        erros++;
+
+        peca.elemento.remove();
+
+        atualizarPlacar();
+
+        mostrarFeedback("PERFEITO!", "#4ade80");
+
+        return false;
+    }
+
+    // Nota que passou sem ser acertada
+    if (peca.posicao >= peca.elemento.parentElement.clientHeight) {
+        peca.elemento.remove();
+
+        combo = 0;
+
+        atualizarPlacar();
+
+        mostrarFeedback("PERDEU!", "#f87171");
+
+        return false;
+    }
+
+    return true;
+    });
+
+    // Verificar se a partida terminou
+    if (tempoPartida >= duracaoPartida) {
+    mostrarResultados();
+    return;
 }
+
+    animacao = requestAnimationFrame(moverPecas);
+}
+
+// Iniciar partida
+function iniciarJogo() {
+    pararJogo();
+
+    pontos = 0;
+    combo = 0;
+    tempoPartida = 0;
+    acertos = 0;
+    erros = 0;
+    maiorCombo = 0;
+
+    atualizarPlacar();
+    clearTimeout(tempoFeedback);
+    feedback.textContent = "";
+
+    // Buscar as configurações da dificuldade escolhida
+    const config = configuracoes[nivelSelecionado];
+
+    // Definir a velocidade inicial
+    velocidade = config.velocidadeInicial;
+
+    // Reiniciar o multiplicador
+    multiplicadorVelocidade = 1;
+
+    // Reiniciar a barra de progresso
+    document.getElementById("progresso").style.width = "0%";
+    jogoAtivo = true;
+
+    intervaloPecas = setInterval(
+        criarPeca,
+        config.intervalo
+    );
+
+    animacao = requestAnimationFrame(moverPecas);
+}
+
+// Parar partida
+function pararJogo() {
+
+    jogoAtivo = false;
+
+    clearInterval(intervaloContagem);
+    textoContagem.textContent = "";
+    clearTimeout(tempoFeedback);
+
+    clearInterval(intervaloPecas);
+
+    cancelAnimationFrame(animacao);
+
+    pecas.forEach(function(peca) {
+        peca.elemento.remove();
+    });
+
+    pecas = [];
+
+    ultimoTempo = null;
+
+}
+
+// Sistema de pontuação
+let pontos = 0;
+let combo = 0;
+let acertos = 0;
+let erros = 0;
+let maiorCombo = 0;
+
+const textoPontos = document.getElementById("pontos");
+const textoCombo = document.getElementById("combo");
+const feedback = document.getElementById("feedback");
+
+const zonaAcerto = document.getElementById("zona-acerto");
+
+// Atualizar o placar na tela
+function atualizarPlacar() {
+
+    textoPontos.textContent = pontos;
+
+    textoCombo.textContent = combo + "x";
+
+}
+
+// Mostrar mensagens durante a partida
+let tempoFeedback;
+
+function mostrarFeedback(mensagem, cor) {
+
+    clearTimeout(tempoFeedback);
+
+    feedback.textContent = mensagem;
+
+    feedback.style.color = cor;
+
+    tempoFeedback = setTimeout(function() {
+
+        feedback.textContent = "";
+
+    }, 500);
+
+}
+
+// Verificar se o jogador acertou
+function pressionarBotao(numero) {
+    if (!jogoAtivo) {
+        return;
+    }
+
+    const indice = numero - 1;
+    const limite = zonaAcerto.offsetTop;
+
+    const pecaAcertada = pecas.find(function(peca) {
+
+        return peca.coluna === indice &&
+               !peca.segurando &&
+               peca.posicao + peca.altura >= limite &&
+               peca.posicao < limite + zonaAcerto.clientHeight;
+
+    });
+
+    if (pecaAcertada) {
+        if (pecaAcertada.longa) {
+
+            // Começar a segurar a nota
+            pecaAcertada.segurando = true;
+
+            pecaAcertada.elemento.classList.add("segurando");
+
+        } else {
+
+            // Acertar uma nota curta
+            pontos += 100;
+            combo++;
+            acertos++;
+            erros++;
+            maiorCombo = Math.max(maiorCombo, combo);
+
+            pecaAcertada.elemento.remove();
+            pecas = pecas.filter(function(peca) {
+                return peca !== pecaAcertada;
+            });
+
+            mostrarFeedback("ACERTO!", "#4ade80");
+
+        }
+    } else {
+
+        combo = 0;
+
+        mostrarFeedback("ERROU!", "#f87171");
+
+    }
+
+    atualizarPlacar();
+}
+
+// Detectar as teclas do teclado
+document.addEventListener("keydown", function(evento) {
+
+    if (evento.repeat) {
+        return;
+    }
+
+    if (["1", "2", "3", "4"].includes(evento.key)) {
+
+        pressionarBotao(Number(evento.key));
+
+    }
+
+});
+
+// Tela de dificuldade 
+const dificuldades = document.getElementById("dificuldades");
+const botaoVoltarDificuldade = document.getElementById("voltar-dificuldade");
+const musicaSelecionada = document.getElementById("musica-selecionada");
+const listaDificuldades = document.querySelectorAll(".nivel");
+let nivelSelecionado = "facil";
+
+// Selecionar dificuldade
+listaDificuldades.forEach(function(botao) {
+
+    botao.addEventListener("click", function() {
+        nivelSelecionado = botao.dataset.nivel;
+        const nomeNivel = botao.querySelector("h3").textContent;
+        
+        resumoRemix.textContent =
+            tituloJogo.textContent + " · " + nomeNivel;
+        estiloSelecionado = "original";
+
+        listaRemixes.forEach(function(remix) {
+            remix.classList.toggle(
+                "selecionado",
+                remix.dataset.estilo === "original"
+            );
+        });
+
+        dificuldades.classList.remove("ativa");
+        remixes.classList.add("ativa");
+    });
+});
+
+// Voltar para a seleção de músicas
+botaoVoltarDificuldade.addEventListener("click", function() {
+
+    dificuldades.classList.remove("ativa");
+    musicas.classList.add("ativa");
+
+});
+
+// Tela de seleção de remix
+const remixes = document.getElementById("remixes");
+const botaoVoltarRemix = document.getElementById("voltar-remix");
+const resumoRemix = document.getElementById("resumo-remix");
+const listaRemixes = document.querySelectorAll(".remix");
+const botaoConfirmarRemix = document.getElementById("confirmar-remix");
+let estiloSelecionado = "original";
+
+// Selecionar estilo musical
+
+listaRemixes.forEach(function(botao) {
+
+    botao.addEventListener("click", function() {
+        estiloSelecionado = botao.dataset.estilo;
+
+        listaRemixes.forEach(function(remix) {
+            remix.classList.remove("selecionado");
+        });
+
+        botao.classList.add("selecionado");
+    });
+});
+
+// Voltar para a seleção de dificuldade
+botaoVoltarRemix.addEventListener("click", function() {
+
+    remixes.classList.remove("ativa");
+    dificuldades.classList.add("ativa");
+
+});
+
+// Confirmar remix e iniciar partida
+botaoConfirmarRemix.addEventListener("click", function() {
+
+    remixes.classList.remove("ativa");
+    jogo.classList.add("ativa");
+    iniciarContagem();
+
+});
+
+// Detectar quando o jogador solta uma nota
+function soltarBotao(numero) {
+    if (!jogoAtivo) {
+        return;
+    }
+
+    const indice = numero - 1;
+
+    pecas = pecas.filter(function(peca) {
+
+        if (peca.coluna === indice && peca.segurando) {
+
+            combo = 0;
+            erros++;
+            mostrarFeedback("SOLTOU CEDO!", "#f87171");
+            peca.elemento.remove();
+            return false;
+        }
+
+        return true;
+
+    });
+
+    atualizarPlacar();
+}
+
+document.addEventListener("keyup", function(evento) {
+
+    if (["1", "2", "3", "4"].includes(evento.key)) {
+
+        soltarBotao(Number(evento.key));
+
+    }
+});
+
+// Contagem regressiva
+const textoContagem = document.getElementById("contagem");
+let intervaloContagem;
+
+// Preparar o jogador antes da partida
+function iniciarContagem() {
+
+    pararJogo();
+
+    pontos = 0;
+    combo = 0;
+
+    atualizarPlacar();
+
+    feedback.textContent = "";
+
+    document.getElementById("progresso").style.width = "0%";
+
+    let segundos = 3;
+
+    textoContagem.textContent = segundos;
+    textoContagem.style.color = "white";
+
+    intervaloContagem = setInterval(function() {
+        segundos--;
+
+        if (segundos > 0) {
+
+            textoContagem.textContent = segundos;
+
+        } else if (segundos === 0) {
+
+            textoContagem.textContent = "VAI!";
+            textoContagem.style.color = "#4ade80";
+
+        } else {
+
+            clearInterval(intervaloContagem);
+
+            textoContagem.textContent = "";
+
+            iniciarJogo();
+
+        }
+
+    }, 1000);
+}
+
+// Tela de resultados
+const resultados = document.getElementById("resultados");
+
+function mostrarResultados() {
+    pararJogo();
+
+    // Calcular a precisão
+    const total = acertos + erros;
+
+    const precisao = total > 0
+        ? (acertos / total) * 100
+        : 0;
+
+    // Mostrar as estatísticas
+
+    document.getElementById("resultado-pontos")
+        .textContent = pontos.toLocaleString("pt-BR");
+
+    document.getElementById("resultado-acertos")
+        .textContent = acertos;
+
+    document.getElementById("resultado-erros")
+        .textContent = erros;
+
+    document.getElementById("resultado-combo")
+        .textContent = maiorCombo + "x";
+
+    document.getElementById("resultado-precisao")
+        .textContent = precisao.toFixed(1) + "%";
+
+    // Identificar a dificuldade escolhida
+    const nomeNivel = document.querySelector(
+        `.nivel[data-nivel="${nivelSelecionado}"] h3`
+    ).textContent;
+
+    // Identificar o remix escolhido
+    const nomeEstilo = document.querySelector(
+        `.remix[data-estilo="${estiloSelecionado}"] h3`
+    ).textContent;
+
+    // Mostrar música, dificuldade e estilo
+    document.getElementById("resumo-resultado")
+        .textContent = tituloJogo.textContent +
+        " · " + nomeNivel +
+        " · " + nomeEstilo;
+
+    // Abrir a tela de resultados
+    jogo.classList.remove("ativa");
+    resultados.classList.add("ativa");
+}
+
+// Jogar novamente
+
+document.getElementById("jogar-novamente")
+    .addEventListener("click", function() {
+
+        resultados.classList.remove("ativa");
+
+        jogo.classList.add("ativa");
+
+        iniciarContagem();
+
+    });
+
+// Escolher outra música
+document.getElementById("outra-musica")
+    .addEventListener("click", function() {
+        resultados.classList.remove("ativa");
+        musicas.classList.add("ativa");
+    });
+
+// Voltar ao menu principal
+document.getElementById("voltar-menu")
+    .addEventListener("click", function() {
+        resultados.classList.remove("ativa");
+        menu.classList.add("ativa");
+    });
