@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 from banco import criar_banco
 from banco import salvar_partida
 from banco import consultar_ranking
@@ -6,9 +6,15 @@ from banco import consultar_podio
 from comunicacao import iniciar_arduino
 from comunicacao import obter_comandos
 from comunicacao import obter_status
+import os
 
 # Criar o servidor Flask
 app = Flask(__name__, static_folder=".", static_url_path="/arquivos")
+
+print("PASTA DO APP:", app.root_path)
+print("PASTA MUSICAS:", os.path.join(app.root_path, "musicas"))
+print("PASTA EXISTE:", os.path.isdir(os.path.join(app.root_path, "musicas")))
+print("ARQUIVOS:", os.listdir(os.path.join(app.root_path, "musicas")) if os.path.isdir(os.path.join(app.root_path, "musicas")) else "Pasta não encontrada")
 
 
 # Abrir a página principal do jogo
@@ -82,6 +88,24 @@ def dados_arduino():
         "potenciometro": status["potenciometro"],
         "comandos": obter_comandos()
     })
+
+@app.route("/musicas/<path:nome_arquivo>")
+def disponibilizar_musica(nome_arquivo):
+
+    pasta_musicas = os.path.join(app.root_path, "musicas")
+
+    caminho_arquivo = os.path.join(pasta_musicas, nome_arquivo)
+
+    print("Caminho procurado:", caminho_arquivo)
+    print("Arquivo existe?", os.path.isfile(caminho_arquivo))
+
+    return send_from_directory(
+        pasta_musicas,
+        nome_arquivo,
+        mimetype="audio/mpeg",
+        conditional=False
+    )
+
 
 # Iniciar o servidor
 if __name__ == "__main__":
