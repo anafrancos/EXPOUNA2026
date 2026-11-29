@@ -258,7 +258,6 @@ function moverPecas(tempo) {
         combo++;
         acertos++;
         maiorCombo = Math.max(maiorCombo, combo);
-        erros++;
 
         peca.elemento.remove();
 
@@ -274,6 +273,7 @@ function moverPecas(tempo) {
         peca.elemento.remove();
 
         combo = 0;
+        erros++;
 
         atualizarPlacar();
 
@@ -426,7 +426,6 @@ function pressionarBotao(numero) {
             pontos += 100;
             combo++;
             acertos++;
-            erros++;
             maiorCombo = Math.max(maiorCombo, combo);
 
             pecaAcertada.elemento.remove();
@@ -440,7 +439,8 @@ function pressionarBotao(numero) {
     } else {
 
         combo = 0;
-
+        erros++;
+        
         mostrarFeedback("ERROU!", "#f87171");
 
     }
