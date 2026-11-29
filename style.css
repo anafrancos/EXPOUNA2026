@@ -673,3 +673,289 @@ h1 {
 .botao-secundario:hover {
     background: #ffffff20;
 }
+
+/* Tela de identificação do jogador */
+#jogador {
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+#jogador h2 {
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+#jogador label {
+    align-self: flex-start;
+    color: #bcb1d3;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+#nome-jogador {
+    width: 100%;
+    padding: 18px;
+    border: 1px solid #a78bfa;
+    border-radius: 12px;
+    background: #ffffff08;
+    color: white;
+    font-size: 18px;
+    outline: none;
+}
+
+#nome-jogador:focus {
+    box-shadow: 0 0 15px #a78bfa60;
+}
+
+#nome-jogador::placeholder {
+    color: #bcb1d3;
+}
+
+#erro-nome {
+    color: #f87171;
+    font-size: 14px;
+    min-height: 20px;
+    margin: 10px 0;
+}
+
+#confirmar-jogador {
+    margin-top: 15px;
+}
+
+#status-salvamento {
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+/* Tela de ranking */
+#tela-ranking {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+#tela-ranking h2 {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+/* Estrutura do pódio */
+.podio {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    margin: 35px 0;
+}
+
+.posicao {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.posicao h3 {
+    font-size: 16px;
+    margin: 12px 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* Avatar dos jogadores */
+.avatar {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    background: #ffffff10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+/* Base do pódio */
+.pedestal {
+    width: 100%;
+    border: 1px solid currentColor;
+    border-radius: 12px 12px 0 0;
+    padding: 15px 5px;
+}
+
+.colocacao {
+    font-size: 40px;
+    font-weight: bold;
+}
+
+.pedestal p {
+    color: white;
+    margin-top: 10px;
+    font-size: 16px;
+}
+
+/* Primeiro lugar */
+.primeiro {
+    color: #facc15;
+}
+
+.primeiro .pedestal {
+    height: 200px;
+    background: linear-gradient(
+        #facc1540, #facc1508
+    );
+    box-shadow: 0 0 25px #facc1530;
+}
+
+/* Segundo lugar */
+.segundo {
+    color: #cbd5e1;
+}
+
+.segundo .pedestal {
+    height: 150px;
+    background: linear-gradient(
+        #cbd5e140, #cbd5e108
+    );
+}
+
+/* Terceiro lugar */
+.terceiro {
+    color: #cd8b55;
+}
+
+.terceiro .pedestal {
+    height: 110px;
+    background: linear-gradient(
+        #cd8b5540, #cd8b5508
+    );
+}
+
+/* Classificação geral */
+#lista-ranking {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    margin: 20px 0 30px;
+}
+
+.linha-ranking {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    background: #ffffff08;
+    border: 1px solid #ffffff20;
+    border-radius: 12px;
+}
+
+.numero-ranking {
+    color: #c4b5fd;
+    font-weight: bold;
+}
+
+.nome-ranking {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.pontos-ranking {
+    font-weight: bold;
+}
+
+#status-ranking {
+    color: #bcb1d3;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+/* Tela de instruções */
+#tela-instrucoes {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+#tela-instrucoes h2 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.icone-instrucoes {
+    font-size: 60px;
+    margin-bottom: 15px;
+}
+
+/* Representação dos botões */
+.botoes-exemplo {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    margin: 15px 0 30px;
+}
+
+.botao-exemplo {
+    flex: 1;
+    height: 65px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: bold;
+    color: #151126;
+}
+
+/* Lista de instruções */
+.lista-instrucoes {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+.instrucao {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    background: #ffffff08;
+    border: 1px solid #ffffff20;
+    border-radius: 15px;
+    text-align: left;
+    transition: 0.3s;
+}
+
+.instrucao:hover {
+    background: #ffffff12;
+    border-color: #a78bfa;
+}
+
+.icone-regra {
+    font-size: 32px;
+}
+
+.instrucao h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.instrucao p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #bcb1d3;
+}
+
+.aviso-teclado {
+    font-size: 13px;
+    color: #bcb1d3;
+    margin-bottom: 25px;
+}

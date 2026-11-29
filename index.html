@@ -288,6 +288,11 @@
 
             </div>
 
+            <p id="status-salvamento"></p>
+            <button id="tentar-salvar" class="botao-secundario" hidden>
+                Tentar salvar novamente
+            </button>
+
             <button id="jogar-novamente" class="botao-principal">
                 JOGAR NOVAMENTE
             </button>
@@ -296,10 +301,175 @@
                 Escolher outra música
             </button>
 
+            <button id="ver-ranking" class="botao-secundario">
+                Ver ranking
+            </button>
+
             <button id="voltar-menu" class="botao-secundario">
                 Voltar ao menu
             </button>
 
+        </section>
+
+        <!-- Tela de identificação do jogador -->
+        <section id="jogador" class="tela">
+
+            <button id="voltar-jogador" class="botao-voltar">
+                &lt; Voltar
+            </button>
+
+            <h2>QUEM VAI JOGAR?</h2>
+
+            <p class="descricao">
+                Conquiste seu lugar no pódio!
+            </p>
+
+            <label for="nome-jogador">
+                Nome ou apelido
+            </label>
+
+            <input
+                type="text"
+                id="nome-jogador"
+                placeholder="Digite seu nome..."
+                maxlength="25"
+                autocomplete="off"
+            >
+
+            <p id="erro-nome"></p>
+
+            <button id="confirmar-jogador" class="botao-principal">
+                CONTINUAR
+            </button>
+        </section>
+
+        <!-- Tela de ranking -->
+        <section id="tela-ranking" class="tela">
+
+            <button id="voltar-ranking" class="botao-voltar">
+                &lt; Voltar
+            </button>
+
+            <span class="trofeu">🏆</span>
+            <h2>RANKING</h2>
+            <p class="descricao">Quem domina o ritmo?</p>
+
+            <!-- Pódio -->
+            <div class="podio">
+                <!-- Segundo lugar -->
+                <div class="posicao segundo">
+                    <div class="avatar" id="avatar-2">?</div>
+                    <h3 id="nome-2">---</h3>
+                    <div class="pedestal">
+                        <span class="colocacao">2º</span>
+                        <p id="pontos-2">0 pts</p>
+                    </div>
+                </div>
+
+                <!-- Primeiro lugar -->
+                <div class="posicao primeiro">
+                    <div class="avatar" id="avatar-1">?</div>
+                    <h3 id="nome-1">---</h3>
+                    <div class="pedestal">
+                        <span class="colocacao">1º</span>
+                        <p id="pontos-1">0 pts</p>
+                    </div>
+                </div>
+
+                <!-- Terceiro lugar -->
+                <div class="posicao terceiro">
+                    <div class="avatar" id="avatar-3">?</div>
+                    <h3 id="nome-3">---</h3>
+                    <div class="pedestal">
+                        <span class="colocacao">3º</span>
+                        <p id="pontos-3">0 pts</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3>CLASSIFICAÇÃO GERAL</h3>
+            <p id="status-ranking"></p>
+            <div id="lista-ranking"></div>
+            <button id="jogar-ranking" class="botao-principal">
+                JOGAR
+            </button>
+        </section>
+
+        <!-- Tela de instruções -->
+        <section id="tela-instrucoes" class="tela">
+
+            <button id="voltar-instrucoes" class="botao-voltar">
+                &lt; Voltar
+            </button>
+
+            <span class="icone-instrucoes">🎮</span>
+            <h2>COMO JOGAR</h2>
+            <p class="descricao">
+                Sinta o ritmo. Acerte as notas.
+            </p>
+
+            <!-- Representação dos botões físicos -->
+            <div class="botoes-exemplo">
+                <div class="botao-exemplo amarelo">1</div>
+                <div class="botao-exemplo verde">2</div>
+                <div class="botao-exemplo azul">3</div>
+                <div class="botao-exemplo vermelho">4</div>
+            </div>
+
+            <div class="lista-instrucoes">
+                <div class="instrucao">
+                    <!--<span class="icone-regra">🎯</span>-->
+                    <div>
+                        <h3>Acerte as notas</h3>
+                        <p>
+                            Pressione o botão da cor correspondente
+                            quando a nota chegar à zona de acerto.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="instrucao">
+                    <!--<span class="icone-regra">✋</span>-->
+                    <div>
+                        <h3>Segure as notas longas</h3>
+                        <p>
+                            Mantenha o botão pressionado até
+                            a nota ser concluída.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="instrucao">
+                    <!--<span class="icone-regra">🔥</span>-->
+                    <div>
+                        <h3>Construa combos</h3>
+                        <p>
+                            Acerte várias notas consecutivas.
+                            Cada erro reinicia seu combo.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="instrucao">
+                    <!--<span class="icone-regra">🏆</span>-->
+                    <div>
+                        <h3>Conquiste o pódio</h3>
+                        <p>
+                            Supere seu recorde e alcance o topo
+                            do ranking. Sua melhor pontuação
+                            será considerada.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+            <p class="aviso-teclado">
+                Também é possível jogar utilizando
+                as teclas 1, 2, 3 e 4 do teclado.
+            </p>
+            <button id="estou-pronto" class="botao-principal">
+                ESTOU PRONTO!
+            </button>
         </section>
     </main>
 

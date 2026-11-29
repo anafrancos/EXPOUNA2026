@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+ranking.db
+.venv/
+venv/
+.env

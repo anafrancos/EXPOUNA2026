@@ -18,8 +18,13 @@ const artistaJogo = document.getElementById("artista-jogo")
 
 // Abrir a seleção de musicas 
 botaoJogar.addEventListener("click", function() {
+
+    campoNome.value = "";
+    erroNome.textContent = "";
     menu.classList.remove("ativa");
-    musicas.classList.add("ativa");
+    telaJogador.classList.add("ativa");
+    campoNome.focus();
+
 });
 
 // Voltar para menu principal
@@ -630,10 +635,25 @@ function mostrarResultados() {
     // Abrir a tela de resultados
     jogo.classList.remove("ativa");
     resultados.classList.add("ativa");
+
+    // Preparar os dados da partida
+    partidaPendente = {
+        nome_jogador: nomeJogador,
+        pontuacao: pontos,
+        musica: tituloJogo.textContent,
+        dificuldade: nivelSelecionado,
+        remix: estiloSelecionado,
+        acertos: acertos,
+        erros: erros,
+        maior_combo: maiorCombo,
+        precisao: precisao
+    };
+
+    // Salvar no banco de dados
+    salvarResultado();
 }
 
 // Jogar novamente
-
 document.getElementById("jogar-novamente")
     .addEventListener("click", function() {
 
@@ -657,4 +677,280 @@ document.getElementById("voltar-menu")
     .addEventListener("click", function() {
         resultados.classList.remove("ativa");
         menu.classList.add("ativa");
+    });
+
+// Identificação do jogador
+const telaJogador = document.getElementById("jogador");
+const campoNome = document.getElementById("nome-jogador");
+const erroNome = document.getElementById("erro-nome");
+let nomeJogador = "";
+
+// Confirmar a identificação do jogador
+function confirmarJogador() {
+
+    const nome = campoNome.value.trim();
+
+    if (nome.length < 2) {
+
+        erroNome.textContent =
+            "Digite um nome ou apelido válido.";
+
+        return;
+    }
+
+    nomeJogador = nome;
+    erroNome.textContent = "";
+    telaJogador.classList.remove("ativa");
+    musicas.classList.add("ativa");
+
+}
+
+// Confirmar pelo botão
+document.getElementById("confirmar-jogador")
+    .addEventListener("click", confirmarJogador);
+
+// Confirmar pressionando Enter
+campoNome.addEventListener("keydown", function(evento) {
+
+    if (evento.key === "Enter") {
+        confirmarJogador();
+    }
+
+});
+
+// Voltar ao menu
+document.getElementById("voltar-jogador")
+    .addEventListener("click", function() {
+
+        telaJogador.classList.remove("ativa");
+        menu.classList.add("ativa");
+
+    });
+
+// Comunicação com o banco de dados
+const statusSalvamento =
+    document.getElementById("status-salvamento");
+
+const botaoTentarSalvar =
+    document.getElementById("tentar-salvar");
+
+let partidaPendente = null;
+let salvandoPartida = false;
+
+async function salvarResultado() {
+
+    if (!partidaPendente || salvandoPartida) return;
+
+    salvandoPartida = true;
+
+    botaoTentarSalvar.hidden = true;
+    statusSalvamento.textContent = "Salvando resultado...";
+    statusSalvamento.style.color = "#bcb1d3";
+
+    try {
+
+        const resposta = await fetch("/partidas", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(partidaPendente)
+        });
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao salvar partida");
+        }
+
+        partidaPendente = null;
+        statusSalvamento.textContent =
+            "Resultado salvo no ranking!";
+
+        statusSalvamento.style.color = "#4ade80";
+
+    } catch (erro) {
+
+        console.error(erro);
+        statusSalvamento.textContent =
+            "Não foi possível salvar o resultado.";
+
+        statusSalvamento.style.color = "#f87171";
+        botaoTentarSalvar.hidden = false;
+
+    } finally {
+
+        salvandoPartida = false;
+
+    }
+}
+
+botaoTentarSalvar.addEventListener(
+    "click", salvarResultado
+);
+
+// Sistema de ranking
+const telaRanking = document.getElementById("tela-ranking");
+const listaRanking = document.getElementById("lista-ranking");
+const statusRanking = document.getElementById("status-ranking");
+
+async function carregarRanking() {
+
+    statusRanking.textContent = "Carregando ranking...";
+    listaRanking.replaceChildren();
+
+    // Limpar os dados anteriores do pódio
+    for (let i = 1; i <= 3; i++) {
+
+        document.getElementById("nome-" + i)
+            .textContent = "---";
+
+        document.getElementById("pontos-" + i)
+            .textContent = "0 pts";
+
+        document.getElementById("avatar-" + i)
+            .textContent = "?";
+
+    }
+    try {
+
+        const resposta = await fetch("/ranking");
+
+        if (!resposta.ok) {
+
+            throw new Error("Erro ao consultar ranking");
+
+        }
+
+        const ranking = await resposta.json();
+        statusRanking.textContent = "";
+
+        // Verificar se existem partidas
+        if (ranking.length === 0) {
+
+            statusRanking.textContent =
+                "Nenhuma partida registrada.";
+
+            return;
+        }
+
+        // Preencher o pódio
+        for (let i = 0; i < 3; i++) {
+            const jogador = ranking[i];
+
+            if (!jogador) continue;
+
+            const posicao = i + 1;
+
+            document.getElementById("nome-" + posicao)
+                .textContent = jogador.nome_jogador;
+
+            document.getElementById("pontos-" + posicao)
+                .textContent =
+                jogador.pontuacao.toLocaleString("pt-BR") + " pts";
+
+            document.getElementById("avatar-" + posicao)
+                .textContent =
+                jogador.nome_jogador.charAt(0).toUpperCase();
+        }
+
+        // Preencher a classificação geral
+        ranking.slice(3).forEach(function(jogador, indice) {
+
+            const linha = document.createElement("div");
+            linha.classList.add("linha-ranking");
+            const numero = document.createElement("span");
+            numero.classList.add("numero-ranking");
+            numero.textContent = (indice + 4) + "º";
+            const nome = document.createElement("span");
+            nome.classList.add("nome-ranking");
+            nome.textContent = jogador.nome_jogador;
+            const pontos = document.createElement("span");
+            pontos.classList.add("pontos-ranking");
+            pontos.textContent =
+                jogador.pontuacao.toLocaleString("pt-BR") + " pts";
+
+            linha.append(numero, nome, pontos);
+            listaRanking.appendChild(linha);
+
+        });
+    } catch (erro) {
+
+        console.error(erro);
+        statusRanking.textContent =
+            "Não foi possível carregar o ranking.";
+    }
+}
+
+// Abrir a tela de ranking
+let origemRanking = menu;
+
+function abrirRanking(telaOrigem) {
+    origemRanking = telaOrigem;
+    telaOrigem.classList.remove("ativa");
+    telaRanking.classList.add("ativa");
+    carregarRanking();
+}
+
+// Abrir pelo menu principal
+document.getElementById("ranking")
+    .addEventListener("click", function() {
+        abrirRanking(menu);
+    });
+
+// Abrir pela tela de resultados
+document.getElementById("ver-ranking")
+    .addEventListener("click", function() {
+
+        if (salvandoPartida || partidaPendente) {
+            alert("Aguarde ou tente salvar o resultado primeiro.");
+            return;
+        }
+
+        abrirRanking(resultados);
+    });
+
+// Voltar para a tela anterior
+document.getElementById("voltar-ranking")
+    .addEventListener("click", function() {
+        telaRanking.classList.remove("ativa");
+        origemRanking.classList.add("ativa");
+    });
+
+// Iniciar uma nova partida
+document.getElementById("jogar-ranking")
+    .addEventListener("click", function() {
+
+        telaRanking.classList.remove("ativa");
+        campoNome.value = "";
+        erroNome.textContent = "";
+        telaJogador.classList.add("ativa");
+        campoNome.focus();
+    });
+
+    // Tela de instruções
+    const telaInstrucoes =
+    document.getElementById("tela-instrucoes");
+
+// Abrir a tela de instruções
+document.getElementById("instrucoes")
+    .addEventListener("click", function() {
+
+        menu.classList.remove("ativa");
+        telaInstrucoes.classList.add("ativa");
+    });
+
+// Voltar ao menu principal
+document.getElementById("voltar-instrucoes")
+    .addEventListener("click", function() {
+
+        telaInstrucoes.classList.remove("ativa");
+        menu.classList.add("ativa");
+    });
+
+// Iniciar a identificação do jogador
+document.getElementById("estou-pronto")
+    .addEventListener("click", function() {
+
+        telaInstrucoes.classList.remove("ativa");
+        botaoJogar.click();
     });
