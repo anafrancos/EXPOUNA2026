@@ -52,6 +52,249 @@ const arquivosMusicas = {
     billie: "/musicas/billie_jean.mp3"
 };
 
+
+// Gerar automaticamente as notas da Billie Jean
+function gerarNotasBillie() {
+
+    const notas = [];
+
+    // Intervalo entre as batidas: 117 BPM
+    const intervalo = 60 / 117;
+
+    // Sequência de colunas
+    const colunas = [1, 3, 2, 4, 1, 2, 3, 4];
+
+    // Sequência de alturas
+    const alturas = [55, 55, 100, 55, 160, 55, 100, 55];
+
+    let indice = 0;
+
+    while (true) {
+
+        // Calcular o momento da próxima nota
+        const tempo = 1 + indice * intervalo;
+
+        // Parar quando chegar ao final da música
+        if (tempo >= 295) {
+            break;
+        }
+
+        // Adicionar a nota ao mapa
+        notas.push({
+            tempo: Number(tempo.toFixed(3)),
+            coluna: colunas[indice % colunas.length],
+            altura: alturas[indice % alturas.length]
+        });
+
+        indice++;
+    }
+
+    return notas;
+}
+
+// Gerar automaticamente as notas de Brilha, Brilha, Estrelinha
+function gerarNotasEstrelinha() {
+
+    const notas = [];
+
+    // Intervalo entre as batidas: 100 BPM
+    const intervalo = 60 / 100;
+
+    const colunas = [1, 2, 3, 4, 3, 2, 1, 2];
+
+    const alturas = [55, 55, 100, 55, 55, 100, 55, 160];
+
+    let indice = 0;
+
+    while (true) {
+
+        const tempo = 1 + indice * intervalo;
+
+        if (tempo >= 149) {
+            break;
+        }
+
+        notas.push({
+            tempo: Number(tempo.toFixed(3)),
+            coluna: colunas[indice % colunas.length],
+            altura: alturas[indice % alturas.length]
+        });
+
+        indice++;
+    }
+
+    return notas;
+}
+
+// Gerar automaticamente as notas de Smells Like Teen Spirit
+function gerarNotasNirvana() {
+
+    const notas = [];
+
+    // Intervalo entre as batidas: 117 BPM
+    const intervalo = 60 / 117;
+
+    const colunas = [1, 3, 2, 4, 2, 1, 4, 3];
+
+    const alturas = [100, 55, 55, 160, 55, 100, 55, 55];
+
+    let indice = 0;
+
+    while (true) {
+
+        const tempo = 1 + indice * intervalo;
+
+        if (tempo >= 285) {
+            break;
+        }
+
+        notas.push({
+            tempo: Number(tempo.toFixed(3)),
+            coluna: colunas[indice % colunas.length],
+            altura: alturas[indice % alturas.length]
+        });
+
+        indice++;
+    }
+
+    return notas;
+}
+
+// Gerar automaticamente as notas de Depois
+function gerarNotasDepois() {
+
+    const notas = [];
+
+    // Intervalo entre as batidas: 100 BPM
+    const intervalo = 60 / 100;
+
+    const colunas = [1, 2, 4, 3, 2, 4, 1, 3];
+
+    const alturas = [55, 100, 55, 55, 160, 55, 100, 55];
+
+    let indice = 0;
+
+    while (true) {
+
+        const tempo = 1 + indice * intervalo;
+
+        if (tempo >= 183) {
+            break;
+        }
+
+        notas.push({
+            tempo: Number(tempo.toFixed(3)),
+            coluna: colunas[indice % colunas.length],
+            altura: alturas[indice % alturas.length]
+        });
+
+        indice++;
+    }
+
+    return notas;
+}
+
+// Gerar automaticamente as notas de Vai Vendo
+function gerarNotasVaiVendo() {
+
+    const notas = [];
+
+    // Intervalo entre as batidas: 135 BPM
+    const intervalo = 60 / 135;
+
+    // Sequência de colunas
+    const colunas = [2, 4, 1, 3, 4, 2, 3, 1];
+
+    // Sequência de alturas
+    const alturas = [55, 100, 55, 160, 55, 55, 100, 55];
+
+    let indice = 0;
+
+    while (true) {
+
+        const tempo = 1 + indice * intervalo;
+
+        // Parar quando chegar ao final da música
+        if (tempo >= 188) {
+            break;
+        }
+
+        notas.push({
+            tempo: Number(tempo.toFixed(3)),
+            coluna: colunas[indice % colunas.length],
+            altura: alturas[indice % alturas.length]
+        });
+
+        indice++;
+    }
+
+    return notas;
+}
+
+
+// Mapas musicais
+const mapasMusicais = {
+
+    billie: {
+        bpm: 117,
+        notas: gerarNotasBillie()
+    },
+
+    estrelinha: {
+        bpm: 100,
+        notas: gerarNotasEstrelinha()
+    },
+
+    nirvana: {
+        bpm: 117,
+        notas: gerarNotasNirvana()
+    },
+
+    depois: {
+        bpm: 100,
+        notas: gerarNotasDepois()
+    },
+
+    vaivendo: {
+        bpm: 135,
+        notas: gerarNotasVaiVendo()
+    }
+
+};
+
+
+// Controle das notas da música
+let indiceNota = 0;
+let mapaAtual = null;
+let musicaSelecionada = null;
+
+
+function verificarNotas() {
+
+    // Verificar se existe um mapa selecionado
+    if (!mapaAtual) {
+        return;
+    }
+
+    // Verificar se ainda existem notas no mapa
+    if (indiceNota >= mapaAtual.notas.length) {
+        return;
+    }
+
+    // Buscar a próxima nota
+    const nota = mapaAtual.notas[indiceNota];
+
+    // Verificar se chegou o momento de criar a peça
+    if (audioMusica.currentTime >= nota.tempo) {
+
+        criarPeca(nota.coluna - 1, nota.altura);
+
+        // Avançar para a próxima nota
+        indiceNota++;
+    }
+}
+
+
 // Selecionar uma música
 listaMusicas.forEach(function(botao) {
 
@@ -62,6 +305,8 @@ listaMusicas.forEach(function(botao) {
 
         // Identificar a música selecionada
         const identificador = botao.dataset.tituloMusica;
+        
+        musicaSelecionada = identificador;
 
         // Encontrar o arquivo correspondente
         const arquivoSelecionado = arquivosMusicas[identificador];
@@ -78,7 +323,7 @@ listaMusicas.forEach(function(botao) {
         tituloJogo.textContent = titulo;
         artistaJogo.textContent = artista;
 
-        musicaSelecionada.textContent = titulo;
+       elementoMusicaSelecionada.textContent = titulo;
 
         musicas.classList.remove("ativa");
         dificuldades.classList.add("ativa");
@@ -153,7 +398,7 @@ const configuracoes = {
 // Variáveis de velocidade e duração
 let velocidade = 120;
 let tempoPartida = 0;
-let duracaoPartida = 60;
+let duracaoPartida = 0;
 
 // Multiplicador controlado futuramente pelo potenciômetro
 let multiplicadorVelocidade = 1;
@@ -164,25 +409,19 @@ let multiplicadorVelocidade = 1;
 // Math.floor() - arredonda para baixo
 // Resultados possíveis são: coluna 1, 2, 3 e 4 (índice 0, 1, 2, 3)
 // Criar uma nova peça
-function criarPeca() {
-    const numeroColuna = Math.floor(Math.random() * 4);
 
-    // Possíveis tamanhos das peças
-    const tamanhos = [55, 100, 160];
-
-    // Sortear o tamanho
-    const altura = tamanhos[
-        Math.floor(Math.random() * tamanhos.length)
-    ];
+function criarPeca(coluna, altura) {
 
     // Criar o elemento HTML
     const peca = document.createElement("div");
 
+    // Adicionar a classe da peça e sua cor
     peca.classList.add("peca");
-    peca.classList.add(cores[numeroColuna]);
+    peca.classList.add(cores[coluna]);
 
+    // Verificar se é uma peça longa
     if (altura > 55) {
-    peca.classList.add("peca-longa");
+        peca.classList.add("peca-longa");
     }
 
     // Definir o tamanho da peça
@@ -191,19 +430,20 @@ function criarPeca() {
     // Definir a posição inicial
     peca.style.top = -altura + "px";
 
-    // Inserir a peça na coluna
-    colunas[numeroColuna].appendChild(peca);
+    // Inserir a peça na coluna escolhida
+    colunas[coluna].appendChild(peca);
 
     // Armazenar as informações da peça
     pecas.push({
-    elemento: peca,
-    coluna: numeroColuna,
-    posicao: -altura,
-    altura: altura,
-    longa: altura > 55,
-    segurando: false
+        elemento: peca,
+        coluna: coluna,
+        posicao: -altura,
+        altura: altura,
+        longa: altura > 55,
+        segurando: false
     });
 }
+
 
 // Movimentar as peças
 function moverPecas(tempo) {
@@ -221,6 +461,9 @@ function moverPecas(tempo) {
 
     // Atualizar o tempo da partida
     tempoPartida += delta;
+
+    // Verificar se chegou o momento de criar uma nota
+    verificarNotas();
 
     // Calcular o progresso entre 0 e 1
     const progresso = Math.min(
@@ -258,7 +501,6 @@ function moverPecas(tempo) {
         combo++;
         acertos++;
         maiorCombo = Math.max(maiorCombo, combo);
-        erros++;
 
         peca.elemento.remove();
 
@@ -301,6 +543,9 @@ function iniciarJogo() {
     pontos = 0;
     combo = 0;
     tempoPartida = 0;
+    duracaoPartida = audioMusica.duration;
+    mapaAtual = mapasMusicais[ musicaSelecionada ];
+    indiceNota = 0;
     acertos = 0;
     erros = 0;
     maiorCombo = 0;
@@ -320,12 +565,16 @@ function iniciarJogo() {
 
     // Reiniciar a barra de progresso
     document.getElementById("progresso").style.width = "0%";
-    jogoAtivo = true;
 
-    intervaloPecas = setInterval(
-        criarPeca,
-        config.intervalo
-    );
+    // Reiniciar a música
+    audioMusica.currentTime = 0;
+
+    // Iniciar a reprodução
+    audioMusica.play().catch(function(erro) {
+    console.error("Erro ao reproduzir música:", erro);
+});
+
+jogoAtivo = true;
 
     animacao = requestAnimationFrame(moverPecas);
 }
@@ -426,7 +675,6 @@ function pressionarBotao(numero) {
             pontos += 100;
             combo++;
             acertos++;
-            erros++;
             maiorCombo = Math.max(maiorCombo, combo);
 
             pecaAcertada.elemento.remove();
@@ -466,7 +714,7 @@ document.addEventListener("keydown", function(evento) {
 // Tela de dificuldade 
 const dificuldades = document.getElementById("dificuldades");
 const botaoVoltarDificuldade = document.getElementById("voltar-dificuldade");
-const musicaSelecionada = document.getElementById("musica-selecionada");
+const elementoMusicaSelecionada = document.getElementById("musica-selecionada");
 const listaDificuldades = document.querySelectorAll(".nivel");
 let nivelSelecionado = "facil";
 
@@ -540,13 +788,6 @@ botaoConfirmarRemix.addEventListener("click", function() {
 
     iniciarContagem();
 
-    // Começar a reprodução
-    audioMusica.currentTime = 0;
-
-    audioMusica.play().catch(function(erro) {
-        console.error("Erro ao reproduzir música:", erro);
-    });
-
 });
 
 // Detectar quando o jogador solta uma nota
@@ -590,6 +831,11 @@ let intervaloContagem;
 
 // Preparar o jogador antes da partida
 function iniciarContagem() {
+
+    if (!Number.isFinite(audioMusica.duration)) {
+    console.error("A duração da música ainda não foi carregada.");
+    return;
+}
 
     pararJogo();
 
@@ -709,12 +955,6 @@ document.getElementById("jogar-novamente")
         jogo.classList.add("ativa");
 
         iniciarContagem();
-
-        audioMusica.currentTime = 0;
-
-        audioMusica.play().catch(function(erro) {
-            console.error("Erro ao reproduzir música:", erro);
-        });
 
     });
 
