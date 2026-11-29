@@ -16,6 +16,11 @@ const listaMusicas = document.querySelectorAll(".musica")
 const tituloJogo = document.getElementById("titulo-jogo")
 const artistaJogo = document.getElementById("artista-jogo")
 
+// Sistema de reprodução de música
+const audioMusica = new Audio();
+
+audioMusica.preload = "auto";
+
 // Abrir a seleção de musicas 
 botaoJogar.addEventListener("click", function() {
 
@@ -37,11 +42,38 @@ botaoVoltar.addEventListener("click", function() {
 // .forEach() - percorre todos os botões de música
 // .querySelector() - procura dentro do botao selecionado
 // .textContent - permite ler ou modificar o texto do elemento
+
+ // Catálogo de músicas
+const arquivosMusicas = {
+    estrelinha: "/musicas/brilha_brilha.mp3",
+    nirvana: "/musicas/smells_like_teen_spirit.mp3",
+    depois: "/musicas/depois.mp3",
+    vaivendo: "/musicas/vai_vendo.mp3",
+    billie: "/musicas/billie_jean.mp3"
+};
+
+// Selecionar uma música
 listaMusicas.forEach(function(botao) {
+
     botao.addEventListener("click", function() {
-        
+
         const titulo = botao.querySelector("h3").textContent;
         const artista = botao.querySelector("p").textContent;
+
+        // Identificar a música selecionada
+        const identificador = botao.dataset.tituloMusica;
+
+        // Encontrar o arquivo correspondente
+        const arquivoSelecionado = arquivosMusicas[identificador];
+
+        if (!arquivoSelecionado) {
+            console.error("Música não cadastrada:", identificador);
+            return;
+        }
+
+        // Carregar a música selecionada
+        audioMusica.src = arquivoSelecionado;
+        audioMusica.load();
 
         tituloJogo.textContent = titulo;
         artistaJogo.textContent = artista;
@@ -50,16 +82,22 @@ listaMusicas.forEach(function(botao) {
 
         musicas.classList.remove("ativa");
         dificuldades.classList.add("ativa");
+
     });
+
 });
+
 
 // Sair do jogo
 botaoSair.addEventListener("click", function() {
     pararJogo();
 
+    audioMusica.pause();
+    audioMusica.currentTime = 0;
+
     jogo.classList.remove("ativa");
     musicas.classList.add("ativa");
-})
+});
 
 // Configurações do jogo
 // Guarda as quatro colunas do html
@@ -499,7 +537,15 @@ botaoConfirmarRemix.addEventListener("click", function() {
 
     remixes.classList.remove("ativa");
     jogo.classList.add("ativa");
+
     iniciarContagem();
+
+    // Começar a reprodução
+    audioMusica.currentTime = 0;
+
+    audioMusica.play().catch(function(erro) {
+        console.error("Erro ao reproduzir música:", erro);
+    });
 
 });
 
@@ -591,6 +637,8 @@ const resultados = document.getElementById("resultados");
 
 function mostrarResultados() {
     pararJogo();
+    audioMusica.pause();
+    audioMusica.currentTime = 0;
 
     // Calcular a precisão
     const total = acertos + erros;
@@ -658,10 +706,15 @@ document.getElementById("jogar-novamente")
     .addEventListener("click", function() {
 
         resultados.classList.remove("ativa");
-
         jogo.classList.add("ativa");
 
         iniciarContagem();
+
+        audioMusica.currentTime = 0;
+
+        audioMusica.play().catch(function(erro) {
+            console.error("Erro ao reproduzir música:", erro);
+        });
 
     });
 
