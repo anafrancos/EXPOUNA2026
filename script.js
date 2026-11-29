@@ -954,3 +954,82 @@ document.getElementById("estou-pronto")
         telaInstrucoes.classList.remove("ativa");
         botaoJogar.click();
     });
+
+// COMUNICAÇÃO COM O ARDUINO
+
+let arduinoConectado = false;
+const indicadorArduino = document.querySelector(
+    "#status-arduino .indicador"
+);
+
+const statusArduino = document.getElementById(
+    "status-texto"
+);
+
+// Atualizar o indicador de conexão
+function atualizarStatusArduino(conectado) {
+    arduinoConectado = conectado;
+    indicadorArduino.classList.toggle(
+        "conectado",
+        conectado
+    );
+    if (conectado) {
+        statusArduino.textContent = "Arduino conectado";
+    } else {
+        statusArduino.textContent = "Arduino desconectado";
+    }
+}
+
+// Interpretar os comandos recebidos
+function processarComandoArduino(comando) {
+    if (/^P[1-4]$/.test(comando)) {
+        const numero = Number(comando[1]);
+        if (jogoAtivo) {
+            pressionarBotao(numero);
+            document.getElementById(
+                "controle" + numero
+            ).classList.add("pressionado");
+        }
+
+    } else if (/^S[1-4]$/.test(comando)) {
+        const numero = Number(comando[1]);
+        soltarBotao(numero);
+        document.getElementById(
+            "controle" + numero
+        ).classList.remove("pressionado");
+    }
+}
+
+// Buscar informações do Arduino
+async function consultarArduino() {
+    try {
+        const resposta = await fetch("/arduino", {
+            cache: "no-store"
+        });
+
+        if (!resposta.ok) {
+            throw new Error("Falha na comunicação");
+        }
+        const dados = await resposta.json();
+        atualizarStatusArduino(dados.conectado);
+        if (dados.conectado) {
+            dados.comandos.forEach(function(comando) {
+                processarComandoArduino(comando);
+            });
+        }
+    } catch (erro) {
+        atualizarStatusArduino(false);
+    } finally {
+        if (!arduinoConectado) {
+            document.querySelectorAll(".controle")
+                .forEach(function(controle) {
+                    controle.classList.remove("pressionado");
+                });
+        }
+        setTimeout(consultarArduino, 30);
+    }
+}
+
+
+// Iniciar a comunicação
+consultarArduino();
