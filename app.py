@@ -3,6 +3,9 @@ from banco import criar_banco
 from banco import salvar_partida
 from banco import consultar_ranking
 from banco import consultar_podio
+from comunicacao import iniciar_arduino
+from comunicacao import obter_comandos
+from comunicacao import obter_status
 
 # Criar o servidor Flask
 app = Flask(__name__, static_folder=".", static_url_path="/arquivos")
@@ -68,10 +71,27 @@ def css():
 def javascript():
     return app.send_static_file("script.js")
 
+# Rota de comunicação com o Arduino
+@app.route("/arduino", methods=["GET"])
+def dados_arduino():
+
+    status = obter_status()
+
+    return jsonify({
+        "conectado": status["conectado"],
+        "potenciometro": status["potenciometro"],
+        "comandos": obter_comandos()
+    })
 
 # Iniciar o servidor
 if __name__ == "__main__":
 
     criar_banco()
 
-    app.run(host="127.0.0.1", port=5000)
+    iniciar_arduino()
+
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=False
+    )
