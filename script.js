@@ -724,21 +724,11 @@ listaDificuldades.forEach(function(botao) {
 
     botao.addEventListener("click", function() {
         nivelSelecionado = botao.dataset.nivel;
-        const nomeNivel = botao.querySelector("h3").textContent;
         
-        resumoRemix.textContent =
-            tituloJogo.textContent + " · " + nomeNivel;
-        estiloSelecionado = "original";
-
-        listaRemixes.forEach(function(remix) {
-            remix.classList.toggle(
-                "selecionado",
-                remix.dataset.estilo === "original"
-            );
-        });
-
         dificuldades.classList.remove("ativa");
-        remixes.classList.add("ativa");
+        jogo.classList.add("ativa");
+
+        iniciarContagem();
     });
 });
 
@@ -750,46 +740,6 @@ botaoVoltarDificuldade.addEventListener("click", function() {
 
 });
 
-// Tela de seleção de remix
-const remixes = document.getElementById("remixes");
-const botaoVoltarRemix = document.getElementById("voltar-remix");
-const resumoRemix = document.getElementById("resumo-remix");
-const listaRemixes = document.querySelectorAll(".remix");
-const botaoConfirmarRemix = document.getElementById("confirmar-remix");
-let estiloSelecionado = "original";
-
-// Selecionar estilo musical
-
-listaRemixes.forEach(function(botao) {
-
-    botao.addEventListener("click", function() {
-        estiloSelecionado = botao.dataset.estilo;
-
-        listaRemixes.forEach(function(remix) {
-            remix.classList.remove("selecionado");
-        });
-
-        botao.classList.add("selecionado");
-    });
-});
-
-// Voltar para a seleção de dificuldade
-botaoVoltarRemix.addEventListener("click", function() {
-
-    remixes.classList.remove("ativa");
-    dificuldades.classList.add("ativa");
-
-});
-
-// Confirmar remix e iniciar partida
-botaoConfirmarRemix.addEventListener("click", function() {
-
-    remixes.classList.remove("ativa");
-    jogo.classList.add("ativa");
-
-    iniciarContagem();
-
-});
 
 // Detectar quando o jogador solta uma nota
 function soltarBotao(numero) {
@@ -916,16 +866,10 @@ function mostrarResultados() {
         `.nivel[data-nivel="${nivelSelecionado}"] h3`
     ).textContent;
 
-    // Identificar o remix escolhido
-    const nomeEstilo = document.querySelector(
-        `.remix[data-estilo="${estiloSelecionado}"] h3`
-    ).textContent;
-
-    // Mostrar música, dificuldade e estilo
+        // Mostrar música e dificuldade
     document.getElementById("resumo-resultado")
         .textContent = tituloJogo.textContent +
-        " · " + nomeNivel +
-        " · " + nomeEstilo;
+        " · " + nomeNivel;
 
     // Abrir a tela de resultados
     jogo.classList.remove("ativa");
