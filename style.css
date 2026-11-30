@@ -964,3 +964,10 @@ h1 {
     background-color: #4ade80;
     box-shadow: 0 0 12px #4ade80;
 }
+
+/* Navegação pelo joystick */
+.foco-joystick {
+    outline: 3px solid #facc15;
+    outline-offset: 4px;
+    box-shadow: 0 0 20px #facc1580;
+}

@@ -1,5 +1,4 @@
 // Fazer os botões funcionarem
-
 // Identificar as telas
 const menu = document.getElementById("menu");
 const musicas = document.getElementById("musicas");
@@ -690,7 +689,7 @@ function pressionarBotao(numero) {
 
         combo = 0;
         erros++;
-        
+
         mostrarFeedback("ERROU!", "#f87171");
 
     }
@@ -1250,9 +1249,136 @@ document.getElementById("estou-pronto")
         botaoJogar.click();
     });
 
-// COMUNICAÇÃO COM O ARDUINO
+// NAVEGAÇÃO PELO JOYSTICK
 
+let indiceSelecionado = 0;
+let ultimaTelaAtiva = null;
+
+// Identificar a tela que está aberta
+function obterTelaAtiva() {
+    return document.querySelector(".tela.ativa");
+}
+
+// Identificar os botões disponíveis na tela
+function obterBotoesNavegacao() {
+
+    const telaAtiva = obterTelaAtiva();
+
+    if (!telaAtiva || telaAtiva === jogo) {
+        return [];
+    }
+
+    return Array.from(
+        telaAtiva.querySelectorAll("button")
+    ).filter(function(botao) {
+        return !botao.disabled &&
+               !botao.hidden &&
+               botao.getClientRects().length > 0;
+    });
+}
+
+// Atualizar o destaque da opção selecionada
+function atualizarFocoJoystick() {
+
+    const telaAtiva = obterTelaAtiva();
+
+    // Reiniciar a seleção ao mudar de tela
+    if (telaAtiva !== ultimaTelaAtiva) {
+        indiceSelecionado = 0;
+        ultimaTelaAtiva = telaAtiva;
+    }
+
+    const botoes = obterBotoesNavegacao();
+
+    // Garantir que o índice seja válido
+    if (indiceSelecionado >= botoes.length) {
+        indiceSelecionado = 0;
+    }
+
+    const selecionado = botoes[indiceSelecionado];
+
+    // Remover o destaque dos outros botões
+    document.querySelectorAll(".foco-joystick")
+        .forEach(function(botao) {
+            if (botao !== selecionado) {
+                botao.classList.remove("foco-joystick");
+            }
+        });
+
+    // Destacar o botão selecionado
+    if (selecionado) {
+        selecionado.classList.add("foco-joystick");
+    }
+}
+
+// Movimentar a seleção
+function moverSelecao(direcao) {
+
+    atualizarFocoJoystick();
+
+    const botoes = obterBotoesNavegacao();
+
+    if (botoes.length === 0) {
+        return;
+    }
+
+    indiceSelecionado += direcao;
+
+    // Voltar ao último botão
+    if (indiceSelecionado < 0) {
+        indiceSelecionado = botoes.length - 1;
+    }
+
+    // Voltar ao primeiro botão
+    if (indiceSelecionado >= botoes.length) {
+        indiceSelecionado = 0;
+    }
+
+    atualizarFocoJoystick();
+
+    // Manter o botão selecionado visível
+    botoes[indiceSelecionado].scrollIntoView({
+        block: "nearest",
+        inline: "nearest"
+    });
+}
+
+// Confirmar a opção selecionada
+function confirmarSelecao() {
+
+    atualizarFocoJoystick();
+
+    const botoes = obterBotoesNavegacao();
+
+    if (botoes.length === 0) {
+        return;
+    }
+
+    // Simular um clique no botão selecionado
+    botoes[indiceSelecionado].click();
+
+    atualizarFocoJoystick();
+}
+
+// CONTROLE DE VELOCIDADE PELO POTENCIÔMETRO
+
+function atualizarVelocidadePotenciometro(valor) {
+
+    // Validar o valor recebido
+    if (!Number.isFinite(valor) ||
+        valor < 0 || valor > 1023) {
+        return;
+    }
+
+    // Converter o valor para uma velocidade entre 0.5x e 1.5x
+    multiplicadorVelocidade = 0.5 + (valor / 1023);
+
+}
+
+// COMUNICAÇÃO COM O ARDUINO
+6
 let arduinoConectado = false;
+
 const indicadorArduino = document.querySelector(
     "#status-arduino .indicador"
 );
@@ -1263,11 +1389,14 @@ const statusArduino = document.getElementById(
 
 // Atualizar o indicador de conexão
 function atualizarStatusArduino(conectado) {
+
     arduinoConectado = conectado;
+
     indicadorArduino.classList.toggle(
         "conectado",
         conectado
     );
+
     if (conectado) {
         statusArduino.textContent = "Arduino conectado";
     } else {
@@ -1277,18 +1406,52 @@ function atualizarStatusArduino(conectado) {
 
 // Interpretar os comandos recebidos
 function processarComandoArduino(comando) {
+
+    // Navegação pelo joystick
+    if (obterTelaAtiva() !== jogo) {
+
+        if (comando === "CIMA" ||
+            comando === "ESQUERDA") {
+
+            moverSelecao(-1);
+            return;
+        }
+
+        if (comando === "BAIXO" ||
+            comando === "DIREITA") {
+
+            moverSelecao(1);
+            return;
+        }
+
+        if (comando === "OK") {
+
+            confirmarSelecao();
+            return;
+        }
+    }
+
+    // Detectar os botões físicos pressionados
     if (/^P[1-4]$/.test(comando)) {
+
         const numero = Number(comando[1]);
+
         if (jogoAtivo) {
+
             pressionarBotao(numero);
+
             document.getElementById(
                 "controle" + numero
             ).classList.add("pressionado");
         }
 
+    // Detectar os botões físicos soltos
     } else if (/^S[1-4]$/.test(comando)) {
+
         const numero = Number(comando[1]);
+
         soltarBotao(numero);
+
         document.getElementById(
             "controle" + numero
         ).classList.remove("pressionado");
@@ -1297,7 +1460,9 @@ function processarComandoArduino(comando) {
 
 // Buscar informações do Arduino
 async function consultarArduino() {
+
     try {
+
         const resposta = await fetch("/arduino", {
             cache: "no-store"
         });
@@ -1305,26 +1470,49 @@ async function consultarArduino() {
         if (!resposta.ok) {
             throw new Error("Falha na comunicação");
         }
+
         const dados = await resposta.json();
+
         atualizarStatusArduino(dados.conectado);
+
+        atualizarFocoJoystick();
+
         if (dados.conectado) {
+
             dados.comandos.forEach(function(comando) {
-                processarComandoArduino(comando);
+
+                try {
+                    processarComandoArduino(comando);
+                } catch (erro) {
+                    console.error(
+                        "Erro ao processar comando:",
+                        comando,
+                        erro
+                    );
+                }
+
             });
         }
+
     } catch (erro) {
+
+        console.error("Erro Arduino:", erro);
+
         atualizarStatusArduino(false);
+
     } finally {
+
         if (!arduinoConectado) {
+
             document.querySelectorAll(".controle")
                 .forEach(function(controle) {
                     controle.classList.remove("pressionado");
                 });
         }
+
         setTimeout(consultarArduino, 30);
     }
 }
-
 
 // Iniciar a comunicação
 consultarArduino();
